@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Ponto Adilson">
+    <meta name="theme-color" content="#064e3b">
+
+    <title>Ponto - Nacional Máquinas</title>
+    
+    <style>
+        :root {
+            --fundo: #052e16; /* Verde bem escuro */
+            --card: #064e3b;  /* Verde médio */
+            --detalhe: #10b981;
+            --texto: #f0fdf4;
+            --alerta: #f59e0b;
+        }
+
+        body { 
+            font-family: -apple-system, system-ui, sans-serif;
+            background-color: var(--fundo); 
+            color: var(--texto); 
+            margin: 0; 
+            padding: 20px 15px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* Estilo do Cabeçalho / Crachá */
+        .header-perfil {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .foto-usuario {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid var(--detalhe);
+            object-fit: cover;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .info-empresa {
+            font-weight: 800;
+            font-size: 18px;
+            color: var(--detalhe);
+            letter-spacing: 1px;
+            margin: 5px 0;
+        }
+
+        .info-funcionario {
+            font-size: 14px;
+            line-height: 1.6;
+            background: rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 15px;
+        }
+
+        .info-funcionario b { color: var(--detalhe); }
+
+        /* Container do Formulário */
+        .container {
+            width: 100%; max-width: 400px;
+            background: var(--card);
+            border-radius: 25px; padding: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            box-sizing: border-box;
+        }
+
+        label { display: block; font-size: 11px; color: var(--detalhe); margin-bottom: 5px; font-weight: 800; text-transform: uppercase; }
+        
+        input, select {
+            width: 100%; padding: 14px;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; color: white;
+            font-size: 16px; box-sizing: border-box; margin-bottom: 15px;
+        }
+
+        .grid-horas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        button {
+            width: 100%; padding: 18px; border: none; border-radius: 15px;
+            font-weight: bold; font-size: 13px; text-transform: uppercase;
+            cursor: pointer; color: white; transition: 0.2s; margin-bottom: 10px;
+        }
+
+        .btn-salvar { background: linear-gradient(135deg, #059669, #10b981); }
+        .btn-sec { background: #374151; }
+        .btn-txt { background: #4f46e5; }
+        .btn-ajuste { background: var(--alerta); color: #000; }
+
+        #relatorio {
+            width: 100%; margin-top: 20px;
+            background: rgba(0,0,0,0.2); border-radius: 20px;
+            display: none; font-size: 12px;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    </style>
+</head>
+<body>
+
+    <div class="header-perfil">
+        <img src="foto.jpg" alt="Foto Adilson" class="foto-usuario">
+        
+        <div class="info-empresa">NACIONAL MÁQUINAS</div>
+        
+        <div class="info-funcionario">
+            Matrícula: <b>2002</b><br>
+            Nome: <b>ADILSON DOS ANJOS SILVA</b><br>
+            Função: <b>ESTOQUISTA</b>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="grid-horas">
+            <div>
+                <label>Data</label>
+                <input type="date" id="data">
+            </div>
+            <div>
+                <label>Evento</label>
+                <select id="just">
+                    <option value="">Trabalhado</option>
+                    <option value="Atestado">Atestado</option>
+                    <option value="INSS">INSS</option>
+                    <option value="Feriado">Feriado</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="campos-horas">
+            <div class="grid-horas">
+                <div><label>Entrada</label><input type="time" id="h1"></div>
+                <div><label>Saída Almoço</label><input type="time" id="h2"></div>
+                <div><label>Volta Almoço</label><input type="time" id="h3"></div>
+                <div><label>Saída Dia</label><input type="time" id="h4"></div>
+            </div>
+        </div>
+
+        <button class="btn-salvar" onclick="salvar()">Registrar Ponto</button>
+        <button class="btn-ajuste" onclick="corrigir()">Corrigir Último</button>
+        <button class="btn-sec" onclick="exibir()">Ver Relatório</button>
+        <button class="btn-txt" onclick="exportar()">Exportar TXT</button>
+    </div>
+
+    <div id="relatorio">
+        <table>
+            <thead><tr><th>Data</th><th>Registros</th></tr></thead>
+            <tbody id="corpo"></tbody>
+        </table>
+    </div>
+
+<script>
+    document.getElementById('data').valueAsDate = new Date();
+
+    function salvar() {
+        const j = document.getElementById('just').value;
+        const ponto = {
+            d: document.getElementById('data').value,
+            j: j,
+            h1: j ? "" : document.getElementById('h1').value || "--:--",
+            h2: j ? "" : document.getElementById('h2').value || "--:--",
+            h3: j ? "" : document.getElementById('h3').value || "--:--",
+            h4: j ? "" : document.getElementById('h4').value || "--:--"
+        };
+
+        let bd = JSON.parse(localStorage.getItem('ponto_adilson_db') || '[]');
+        bd.push(ponto);
+        localStorage.setItem('ponto_adilson_db', JSON.stringify(bd));
+        alert("Ponto registrado para Adilson!");
+    }
+
+    function exibir() {
+        const bd = JSON.parse(localStorage.getItem('ponto_adilson_db') || '[]');
+        const corpo = document.getElementById('corpo');
+        corpo.innerHTML = '';
+        bd.forEach(p => {
+            const dataFmt = p.d.split('-').reverse().slice(0,2).join('/');
+            const texto = p.j ? p.j : `${p.h1} | ${p.h2} | ${p.h3} | ${p.h4}`;
+            corpo.innerHTML += `<tr><td>${dataFmt}</td><td>${texto}</td></tr>`;
+        });
+        document.getElementById('relatorio').style.display = 'block';
+    }
+
+    function corrigir() {
+        let bd = JSON.parse(localStorage.getItem('ponto_adilson_db') || '[]');
+        if(bd.length === 0) return;
+        const u = bd.pop();
+        document.getElementById('data').value = u.d;
+        document.getElementById('just').value = u.j;
+        document.getElementById('h1').value = u.h1;
+        document.getElementById('h2').value = u.h2;
+        document.getElementById('h3').value = u.h3;
+        document.getElementById('h4').value = u.h4;
+        localStorage.setItem('ponto_adilson_db', JSON.stringify(bd));
+        alert("Ajuste os horários e salve de novo.");
+    }
+
+    function exportar() {
+        const bd = JSON.parse(localStorage.getItem('ponto_adilson_db') || '[]');
+        let txt = "RELATÓRIO NACIONAL MÁQUINAS\nFUNCIONÁRIO: ADILSON DOS ANJOS SILVA\nMATRÍCULA: 2002\n\n";
+        bd.forEach(p => {
+            txt += `${p.d} | ${p.j ? p.j : p.h1+' - '+p.h2+' - '+p.h3+' - '+p.h4}\n`;
+        });
+        const blob = new Blob([txt], {type: 'text/plain'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'ponto_adilson.txt';
+        a.click();
+    }
+</script>
+
+</body>
+</html>
